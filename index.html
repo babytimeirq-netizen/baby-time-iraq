@@ -1,4 +1,157 @@
-<script>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baby Time Iraq | بيبي تايم العراق</title>
+  <style>
+    :root {
+      --bg-soft: #eaf4fc;
+      --surface: #f5fafe;
+      --card-bg: #ffffff;
+      --primary: #3b8ec4;
+      --primary-dark: #256fa0;
+      --text: #1b3648;
+      --text-muted: #547285;
+      --border: #cde2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-soft); color: var(--text); line-height: 1.6; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .brand h1 { font-size: 1.25rem; color: var(--primary-dark); }
+    .brand p { font-size: 0.85rem; color: var(--text-muted); }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn { border: none; border-radius: 10px; padding: 9px 14px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: var(--card-bg); color: var(--primary-dark); border: 1px solid var(--border); }
+    .hero { background: linear-gradient(135deg, #dceefb, #f3f9fe); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-top: 18px; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge { background: var(--card-bg); border: 1px solid var(--border); color: var(--primary-dark); padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+    .mode-btn { padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); font-weight: 700; cursor: pointer; }
+    .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filter-chip { border: 1px solid var(--border); background: var(--card-bg); color: var(--text); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.9rem; }
+    .filter-chip.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .product-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .product-img { height: 180px; background: #e3f0fa; display: flex; align-items: center; justify-content: center; color: var(--primary-dark); font-weight: 600; padding: 12px; text-align: center; }
+    .product-img img { width: 100%; height: 100%; object-fit: cover; }
+    .product-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .product-code { font-size: 0.8rem; color: var(--text-muted); }
+    .product-title { font-size: 1.02rem; }
+    .product-price { font-weight: 700; color: var(--primary-dark); font-size: 1.05rem; }
+    .wholesale-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-width: 520px; margin: 12px auto; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+    .field input, .field textarea { border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.95rem; background: #fafdff; }
+    .hidden { display: none !important; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(16, 42, 62, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { background: var(--card-bg); border-radius: 16px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 20px; border: 1px solid var(--border); }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 700; }
+    footer { text-align: center; color: var(--text-muted); padding: 24px 12px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <h1>Baby Time Iraq</h1>
+        <p>مستلزمات الأطفال | كتالوج 2026</p>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-outline" href="BabyTime_Yeni_Katalog2026.pdf" target="_blank">كتالوج PDF</a>
+        <a class="btn btn-outline" href="https://wa.me/9647740484051" target="_blank">07740484051</a>
+        <button class="btn btn-primary" onclick="openCart()">السلة (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h2>أهلاً بكم في متجر بيبي تايم العراق</h2>
+      <p>منتجات أطفال وعملية 3 في 1 مع إمكانية تصفح كتالوج 2026 مباشرة.</p>
+      <div class="hero-badges">
+        <span class="badge">التوصيل: 5,000 د.ع لبغداد والمحافظات</span>
+        <span class="badge">الدفع عند الاستلام</span>
+        <span class="badge">مفرق وجملة</span>
+      </div>
+    </section>
+
+    <div class="mode-switch">
+      <button id="retailTab" class="mode-btn active" onclick="switchMode('retail')">تسوق مفرق</button>
+      <button id="wholesaleTab" class="mode-btn" onclick="switchMode('wholesale')">بوابة الجملة للمحلات</button>
+    </div>
+
+    <section id="retailSection">
+      <div class="filters">
+        <button class="filter-chip active" onclick="filterAge('all', this)">الكل</button>
+        <button class="filter-chip" onclick="filterAge('0-6m', this)">0 - 6 أشهر</button>
+        <button class="filter-chip" onclick="filterAge('6-18m', this)">6 - 18 شهر</button>
+        <button class="filter-chip" onclick="filterAge('1-3y', this)">1 - 3 سنوات</button>
+        <button class="filter-chip" onclick="filterAge('3y+', this)">3 سنوات فما فوق</button>
+      </div>
+      <div class="products-grid" id="retailGrid"></div>
+    </section>
+
+    <section id="wholesaleSection" class="hidden">
+      <div id="wholesaleGate" class="wholesale-box">
+        <h3 style="margin-bottom:8px;">تسجيل دخول بوابة الجملة</h3>
+        <p style="color:var(--text-muted);margin-bottom:14px;font-size:0.9rem;">أدخل بيانات المحل لفتح كتالوج الجملة والطلب المباشر.</p>
+        <form onsubmit="unlockWholesale(event)">
+          <div class="field">
+            <label>البريد الإلكتروني</label>
+            <input id="wsEmail" type="email" required placeholder="shop@example.com" />
+          </div>
+          <div class="field">
+            <label>اسم المحل</label>
+            <input id="wsShop" type="text" required placeholder="مثال: محل نور للأطفال" />
+          </div>
+          <div class="field">
+            <label>رقم الهاتف</label>
+            <input id="wsPhone" type="tel" required placeholder="077xxxxxxxx" />
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">دخول بوابة الجملة</button>
+        </form>
+      </div>
+      <div id="wholesaleCatalog" class="hidden">
+        <p id="wholesaleWelcome" style="margin-bottom:12px;font-weight:700;color:var(--primary-dark);"></p>
+        <div class="products-grid" id="wholesaleGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="cartModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3>سلة الطلبات</h3>
+        <button class="btn btn-outline" onclick="closeCart()">إغلاق</button>
+      </div>
+      <div id="cartItems"></div>
+      <div style="margin-top:14px;font-size:0.95rem;">
+        <div>المجموع الفرعي: <strong id="subTotal">0 د.ع</strong></div>
+        <div>التوصيل: <strong id="deliveryFee">0 د.ع</strong></div>
+        <div style="font-size:1.05rem;color:var(--primary-dark);margin-top:4px;">الإجمالي: <strong id="grandTotal">0 د.ع</strong></div>
+      </div>
+      <form onsubmit="sendOrderWhatsApp(event)" style="margin-top:14px;">
+        <div class="field"><label>الاسم الكامل</label><input id="custName" required /></div>
+        <div class="field"><label>المحافظة والمنطقة</label><input id="custCity" required placeholder="بغداد - الجهاد" /></div>
+        <div class="field"><label>رقم الهاتف</label><input id="custPhone" required /></div>
+        <div class="field"><label>ملاحظة التوصيل</label><textarea id="custNote" rows="2" placeholder="اختياري"></textarea></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">إرسال الطلب عبر واتساب</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    Baby Time Iraq • التوصيل 5,000 د.ع لبغداد والمحافظات • للاستفسار 07740484051
+  </footer>
+
+  <script>
     const DELIVERY_FEE = 5000;
     const STORE_PHONE = "9647740484051";
     const products = [
@@ -11,8 +164,10 @@
     const formatIQD = n => n.toLocaleString("en-US") + " د.ع";
 
     function renderRetail() {
+      const grid = document.getElementById("retailGrid");
+      if (!grid) return;
       const list = currentFilter === "all" ? products : products.filter(p => p.age === currentFilter);
-      document.getElementById("retailGrid").innerHTML = list.map(p =>
+      grid.innerHTML = list.map(p =>
         '<article class="product-card">' +
           '<div class="product-img"><img src="' + p.image + '" alt="' + p.name + '" onerror="this.parentElement.textContent=\'صورة الكتالوج: ' + p.code + '\'" /></div>' +
           '<div class="product-body">' +
@@ -20,14 +175,16 @@
             '<h3 class="product-title">' + p.name + '</h3>' +
             '<p class="product-meta">' + p.desc + '</p>' +
             '<div class="product-price">' + formatIQD(p.retailPrice) + '</div>' +
-            '<button class="btn btn-primary" style="justify-content:center;margin-top:8px;" onclick="addToCart(' + p.id + ')">إضافة للسلة</button>' +
+            '<button class="btn btn-primary" style="justify-content:center;margin-top:auto;" onclick="addToCart(' + p.id + ')">إضافة للسلة</button>' +
           '</div>' +
         '</article>'
       ).join("");
     }
 
     function renderWholesale() {
-      document.getElementById("wholesaleGrid").innerHTML = products.map(p => {
+      const grid = document.getElementById("wholesaleGrid");
+      if (!grid || !wholesaleShopInfo) return;
+      grid.innerHTML = products.map(p => {
         const text = encodeURIComponent(
           "طلب جملة من: " + wholesaleShopInfo.shop + "\n" +
           "الهاتف: " + wholesaleShopInfo.phone + "\n" +
@@ -136,3 +293,5 @@
 
     renderRetail();
   </script>
+</body>
+</html>
